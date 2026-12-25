@@ -83,6 +83,32 @@
 .hero-film{aspect-ratio:auto;height:min(680px,calc(100svh - 128px))}
 .needs-grid{grid-template-columns:1fr;gap:14px}.need-card{padding:24px}.need-card h3{font-size:22px}
 }
+
+/* greet demo: Border beam + Thinking orbs */
+.greet-beam-demo{max-width:680px;margin:0 0 28px}
+.greet-beam{position:relative;border-radius:16px;padding:1.5px;overflow:hidden;background:var(--line)}
+.greet-beam::before{content:"";position:absolute;inset:-120%;background:conic-gradient(from 0deg,transparent 0deg,transparent 300deg,var(--blue) 340deg,#7cc4ff 355deg,transparent 360deg);animation:greet-beam-spin 3.2s linear infinite}
+.greet-beam.is-thinking::before{animation-duration:1.1s}
+@keyframes greet-beam-spin{to{transform:rotate(360deg)}}
+.greet-beam-inner{position:relative;border-radius:14.5px;background:#fff;padding:22px}
+.greet-beam-q{font-size:16px;line-height:1.7;margin:0 0 14px}
+.greet-beam-row{display:flex;align-items:center;gap:10px;min-height:28px}
+.thinking-orbs{display:none;align-items:center;gap:5px}
+.thinking-orbs.is-on{display:flex}
+.thinking-orbs i{width:7px;height:7px;border-radius:50%;background:var(--blue);animation:thinking-orb-pulse 1s ease-in-out infinite}
+.thinking-orbs i:nth-child(2){animation-delay:.15s}
+.thinking-orbs i:nth-child(3){animation-delay:.3s}
+.thinking-orbs i:nth-child(4){animation-delay:.45s}
+.thinking-orbs i:nth-child(5){animation-delay:.6s}
+@keyframes thinking-orb-pulse{0%,100%{transform:scale(.55);opacity:.35}50%{transform:scale(1.25);opacity:1}}
+.greet-beam-status{font-size:14px;color:var(--muted)}
+.greet-beam-reply{display:none;font-size:15px;line-height:1.8;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.greet-beam-reply.is-on{display:block}
+.greet-beam-btn{margin-top:18px;border:0;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:650;cursor:pointer;background:var(--blue);color:#fff}
+.greet-beam-btn:hover{background:var(--blue-dark)}
+.greet-beam-btn:active{transform:scale(.985)}
+@media(max-width:700px){.greet-beam-inner{padding:18px}}
+@media(prefers-reduced-motion:reduce){.greet-beam::before,.thinking-orbs i{animation:none}}
 </style></head>
   <body class="home-editorial">
     <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -212,6 +238,19 @@
             <div class="section-heading"><div><h2>greet（AI 客服）</h2></div></div>
             <div class="greet-summary"><p>用商家 FAQ 回覆常見詢問，讓店家回看對話、接手個別需求。D.Ai 協助整理知識內容、客製導入與回覆測試。</p><a class="text-link" href="mvp-showcase.html#screens">認識 greet（AI 客服） <span aria-hidden="true">↗</span></a></div>
           </div>
+          <div class="greet-beam-demo" data-greet-beam-demo>
+            <div class="greet-beam" data-greet-beam>
+              <div class="greet-beam-inner">
+                <p class="greet-beam-q">「你們的 AI 導入要多少錢？」</p>
+                <div class="greet-beam-row">
+                  <span class="thinking-orbs" data-thinking-orbs aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                  <span class="greet-beam-status" data-greet-beam-status role="status" aria-live="polite">greet 待命中</span>
+                </div>
+                <p class="greet-beam-reply" data-greet-beam-reply>先免費聊 20 分鐘篩選；需要深入診斷的話，AI 導入健檢 NT$6,800，30 天內簽導入可全額折抵。導入 NT$28,000（前 3 家種子客戶 NT$19,800，換公開案例），維護 NT$2,980／月，LINE 官方帳號費另計。</p>
+              </div>
+            </div>
+            <button class="greet-beam-btn" type="button" data-greet-beam-btn>讓 greet 回答看看</button>
+          </div>
           <p class="greet-demo-label">D.Ai 示範畫面</p>
           <a class="greet-screen" href="mvp-showcase.html#screens" aria-label="查看 greet 對話示範與功能介紹"><img src="assets/mvp/greet-dai-conversation.png" alt="D.Ai 示範畫面：greet 顧客對話紀錄與店家接手狀態" loading="lazy" width="980" height="760"></a>
         </div>
@@ -254,5 +293,35 @@
     <script src="js/plan-inquiry.js?v=20261010"></script>
     <script src="js/service-theater.js?v=20261007-eight-services"></script>
     <script src="js/service-demos.js?v=20261007-eight-services"></script>
+    <script>
+      (function () {
+        var demo = document.querySelector('[data-greet-beam-demo]');
+        if (!demo) return;
+        var beam = demo.querySelector('[data-greet-beam]');
+        var orbs = demo.querySelector('[data-thinking-orbs]');
+        var status = demo.querySelector('[data-greet-beam-status]');
+        var reply = demo.querySelector('[data-greet-beam-reply]');
+        var btn = demo.querySelector('[data-greet-beam-btn]');
+        var busy = false;
+        btn.addEventListener('click', function () {
+          if (busy) return;
+          busy = true;
+          reply.classList.remove('is-on');
+          orbs.classList.add('is-on');
+          beam.classList.add('is-thinking');
+          status.textContent = 'greet 思考中…';
+          btn.textContent = '思考中…';
+          var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          setTimeout(function () {
+            orbs.classList.remove('is-on');
+            beam.classList.remove('is-thinking');
+            status.textContent = 'greet 已回覆';
+            reply.classList.add('is-on');
+            btn.textContent = '再試一次';
+            busy = false;
+          }, reduced ? 300 : 2400);
+        });
+      })();
+    </script>
   </body>
 </html>
